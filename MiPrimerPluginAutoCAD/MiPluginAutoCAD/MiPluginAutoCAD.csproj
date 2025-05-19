@@ -1,0 +1,45 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <!-- Si vas a usar UI (WinForms/WPF), cambia a: <TargetFramework>net8.0-windows</TargetFramework> -->
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <PlatformTarget>x64</PlatformTarget> <!-- MUY IMPORTANTE: AutoCAD es una aplicación de 64 bits -->
+    
+    <!-- Define la ruta base de AutoCAD 2026. AJUSTA ESTA RUTA SEGÚN TU INSTALACIÓN. -->
+    <AutoCADBasePath>C:\Program Files\Autodesk\AutoCAD 2026\</AutoCADBasePath>
+    <!-- Alternativamente, si las DLLs están en la carpeta del SDK de ObjectARX: -->
+    <!-- <ObjectARXSDKPath>C:\Ruta\Al\SDK\ObjectARX_for_AutoCAD_2026_Win_64bit_dlm\inc\</ObjectARXSDKPath> -->
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Referencias a los ensamblados .NET de AutoCAD -->
+    <!-- Asegúrate de que la ruta (HintPath) sea correcta para tu sistema. -->
+    <Reference Include="AcMgd">
+      <HintPath>$(AutoCADBasePath)AcMgd.dll</HintPath>
+      <Private>false</Private> <!-- No copiar estas DLLs a la carpeta de salida del plugin -->
+    </Reference>
+    <Reference Include="AcDbMgd">
+      <HintPath>$(AutoCADBasePath)AcDbMgd.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="AcCoreMgd">
+      <HintPath>$(AutoCADBasePath)AcCoreMgd.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    
+    <!-- Si usas Windows Forms para UI, descomenta y asegúrate que TargetFramework es net8.0-windows -->
+    <!-- <FrameworkReference Include="Microsoft.WindowsDesktop.App.WindowsForms" Condition="'$(TargetFramework)' == 'net8.0-windows'" /> -->
+    
+    <!-- Si usas WPF para UI, descomenta y asegúrate que TargetFramework es net8.0-windows -->
+    <!-- <FrameworkReference Include="Microsoft.WindowsDesktop.App.WPF" Condition="'$(TargetFramework)' == 'net8.0-windows'" /> -->
+  </ItemGroup>
+
+  <!-- Si usas WinForms o WPF, añade esto para habilitar sus características específicas -->
+  <PropertyGroup Condition="'$(TargetFramework)' == 'net8.0-windows'">
+    <UseWindowsForms>true</UseWindowsForms> <!-- Habilita si usas WinForms -->
+  <!--   <UseWPF>true</UseWPF> --> <!-- Habilita si usas WPF -->
+  </PropertyGroup>
+
+</Project>

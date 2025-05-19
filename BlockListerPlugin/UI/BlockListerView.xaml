@@ -1,0 +1,79 @@
+<UserControl x:Class="BlockListerPlugin.UI.BlockListerView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:local="clr-namespace:BlockListerPlugin.UI"
+             mc:Ignorable="d" 
+             d:DesignHeight="450" d:DesignWidth="300"
+             Background="#FF2D2D30">
+    <Grid>
+        <ListBox ItemsSource="{Binding Blocks}"
+                 Background="Transparent" 
+                 BorderThickness="0"
+                 ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                 SelectionMode="Single">
+            <ListBox.ItemContainerStyle>
+                <Style TargetType="ListBoxItem">
+                    <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                    <Setter Property="Padding" Value="5"/>
+                    <Setter Property="Background" Value="Transparent"/>
+                    <Setter Property="BorderThickness" Value="0,0,0,1"/>
+                    <Setter Property="BorderBrush" Value="#FF424242"/>
+                    <Setter Property="Template">
+                        <Setter.Value>
+                            <ControlTemplate TargetType="ListBoxItem">
+                                <Border Background="{TemplateBinding Background}"
+                                        BorderBrush="{TemplateBinding BorderBrush}"
+                                        BorderThickness="{TemplateBinding BorderThickness}"
+                                        Padding="{TemplateBinding Padding}">
+                                    <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" 
+                                                      VerticalAlignment="{TemplateBinding VerticalContentAlignment}" 
+                                                      SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}"/>
+                                </Border>
+                                <ControlTemplate.Triggers>
+                                    <Trigger Property="IsSelected" Value="True">
+                                        <Setter Property="Background" Value="#FF007ACC"/> <!-- Color de selección similar a VS -->
+                                    </Trigger>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                         <Setter Property="Background" Value="#FF3E3E42"/> <!-- Color hover sutil -->
+                                    </Trigger>
+                                </ControlTemplate.Triggers>
+                            </ControlTemplate>
+                        </Setter.Value>
+                    </Setter>
+                </Style>
+            </ListBox.ItemContainerStyle>
+            <ListBox.ItemTemplate>
+                <DataTemplate>
+                    <Grid Margin="0,2">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/> <!-- Icono -->
+                            <ColumnDefinition Width="*"/>    <!-- Nombre -->
+                            <ColumnDefinition Width="Auto"/> <!-- Cantidad -->
+                        </Grid.ColumnDefinitions>
+
+                        <Image Source="{Binding IconImageSource}" 
+                               Grid.Column="0"
+                               Width="48" Height="48"
+                               Margin="0,0,8,0"
+                               VerticalAlignment="Center"/>
+
+                        <TextBlock Text="{Binding Name}" 
+                                   Grid.Column="1" 
+                                   Foreground="#FFDCDCDC" 
+                                   VerticalAlignment="Center"
+                                   TextTrimming="CharacterEllipsis"/>
+
+                        <TextBlock Text="{Binding Count}" 
+                                   Grid.Column="2" 
+                                   Foreground="#FFDCDCDC" 
+                                   VerticalAlignment="Center" 
+                                   HorizontalAlignment="Right"
+                                   Margin="8,0,0,0"/>
+                    </Grid>
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
+    </Grid>
+</UserControl>

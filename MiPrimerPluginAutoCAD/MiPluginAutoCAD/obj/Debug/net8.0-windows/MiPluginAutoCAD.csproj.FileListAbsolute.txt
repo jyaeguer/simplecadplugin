@@ -1,0 +1,12 @@
+C:\APPS\.netautocad\hi\MiPrimerPluginAutoCAD\MiPluginAutoCAD\bin\Debug\net8.0-windows\MiPluginAutoCAD.deps.json
+C:\APPS\.netautocad\hi\MiPrimerPluginAutoCAD\MiPluginAutoCAD\bin\Debug\net8.0-windows\MiPluginAutoCAD.dll
+C:\APPS\.netautocad\hi\MiPrimerPluginAutoCAD\MiPluginAutoCAD\bin\Debug\net8.0-windows\MiPluginAutoCAD.pdb
+C:\APPS\.netautocad\hi\MiPrimerPluginAutoCAD\MiPluginAutoCAD\obj\Debug\net8.0-windows\MiPluginAutoCAD.csproj.AssemblyReference.cache
+C:\APPS\.netautocad\hi\MiPrimerPluginAutoCAD\MiPluginAutoCAD\obj\Debug\net8.0-windows\MiPluginAutoCAD.GeneratedMSBuildEditorConfig.editorconfig
+C:\APPS\.netautocad\hi\MiPrimerPluginAutoCAD\MiPluginAutoCAD\obj\Debug\net8.0-windows\MiPluginAutoCAD.AssemblyInfoInputs.cache
+C:\APPS\.netautocad\hi\MiPrimerPluginAutoCAD\MiPluginAutoCAD\obj\Debug\net8.0-windows\MiPluginAutoCAD.AssemblyInfo.cs
+C:\APPS\.netautocad\hi\MiPrimerPluginAutoCAD\MiPluginAutoCAD\obj\Debug\net8.0-windows\MiPluginAutoCAD.csproj.CoreCompileInputs.cache
+C:\APPS\.netautocad\hi\MiPrimerPluginAutoCAD\MiPluginAutoCAD\obj\Debug\net8.0-windows\MiPluginAutoCAD.dll
+C:\APPS\.netautocad\hi\MiPrimerPluginAutoCAD\MiPluginAutoCAD\obj\Debug\net8.0-windows\refint\MiPluginAutoCAD.dll
+C:\APPS\.netautocad\hi\MiPrimerPluginAutoCAD\MiPluginAutoCAD\obj\Debug\net8.0-windows\MiPluginAutoCAD.pdb
+C:\APPS\.netautocad\hi\MiPrimerPluginAutoCAD\MiPluginAutoCAD\obj\Debug\net8.0-windows\ref\MiPluginAutoCAD.dll
