@@ -120,3 +120,20 @@ Se realizaron mejoras significativas en la interfaz de usuario y la lógica de c
     *   Se confirmó que para comparaciones con `PaletteSetStateEventArgs.NewState`, es más robusto usar su valor entero (`(int)e.NewState`) debido a posibles problemas de resolución del tipo de enumeración (CS0103) o comportamientos inesperados de `ToString()` del estado (ej. `Show` reportado con valor entero de `1`, que es `Hidden`).
     *   Se reiteró la importancia crítica de cerrar AutoCAD completamente (verificando el Administrador de Tareas) para evitar errores de bloqueo de DLL (MSB302x) durante la compilación, lo que impediría que la DLL actualizada se copie al directorio de salida.
     *   Se corrigieron advertencias de nulabilidad (CS8600) y variables no utilizadas (CS0219) que surgieron durante los cambios.
+
+*   **Sistema Avanzado de Filtros y Ordenación:**
+    *   Se implementó un sistema de filtros y ordenación en la paleta, inspirado en la funcionalidad de Excel, para mejorar la usabilidad y eficiencia al trabajar con la lista de bloques.
+    *   **Interfaz de Usuario (UI/BlockListerView.xaml):**
+        *   Se añadió una barra de herramientas con `ToggleButton`s para "Nombre" y "Cantidad", que activan `Popup`s con opciones de filtro.
+        *   Cada `Popup` permite:
+            *   **Ordenación:** Ascendente/Descendente/Sin Ordenar para el campo respectivo.
+            *   **Filtro por Nombre:** Búsqueda textual y selección múltiple de nombres de bloque mediante `CheckBox`es.
+            *   **Filtro por Cantidad:** Condiciones numéricas (Igual, Mayor que, Menor que, Entre, etc.) con campos de entrada para los valores.
+        *   Se utilizan `IValueConverter`s (`EnumToBooleanConverter`, `NullableEnumToBooleanConverter`, `EnumToVisibilityConverter`) y una extensión de marcado (`EnumBindingSourceExtension`) definidos en `UI/ValueConverters.cs` para facilitar los enlaces de datos en XAML.
+    *   **Lógica del ViewModel (UI/BlockListerViewModel.cs):**
+        *   Se utiliza `ICollectionView` (específicamente `CollectionViewSource.GetDefaultView()`) sobre la `ObservableCollection<BlockInfo> Blocks` para manejar el filtrado y la ordenación. La `ListBox` principal ahora se enlaza a esta `ICollectionView` (`FilteredAndSortedBlocks`).
+        *   Se añadieron propiedades para los criterios de filtro (ej. `NameSearchText`, `QuantityFilterCondition`, `QuantityFilterValue1`, `QuantityFilterValue2`) y ordenación (ej. `NameSortDirection`, `QuantitySortDirection`).
+        *   Un método `BlockFilterPredicate` se asigna a `FilteredAndSortedBlocks.Filter` para aplicar la lógica de filtrado.
+        *   Un método `ApplySort` actualiza las `SortDescriptions` de la `ICollectionView`.
+        *   La clase `SelectableItemViewModel<T>` se utiliza para manejar los ítems seleccionables en la lista de filtros de nombres de bloque.
+    *   **Actualización:** La lógica de `LoadBlocks()` ahora también refresca la `ICollectionView` y actualiza la lista de nombres de bloques disponibles para el filtro.

@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("BlockListerPlugin")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+a41f0fef34317e48e749e5a8721943cc9f9fb01b")]
 [assembly: System.Reflection.AssemblyProductAttribute("BlockListerPlugin")]
 [assembly: System.Reflection.AssemblyTitleAttribute("BlockListerPlugin")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

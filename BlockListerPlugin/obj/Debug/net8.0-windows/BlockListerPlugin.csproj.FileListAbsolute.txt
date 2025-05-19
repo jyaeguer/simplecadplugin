@@ -15,3 +15,5 @@ C:\APPS\.netautocad\hi\BlockListerPlugin\obj\Debug\net8.0-windows\BlockListerPlu
 C:\APPS\.netautocad\hi\BlockListerPlugin\obj\Debug\net8.0-windows\refint\BlockListerPlugin.dll
 C:\APPS\.netautocad\hi\BlockListerPlugin\obj\Debug\net8.0-windows\BlockListerPlugin.pdb
 C:\APPS\.netautocad\hi\BlockListerPlugin\obj\Debug\net8.0-windows\ref\BlockListerPlugin.dll
+C:\APPS\.netautocad\hi\BlockListerPlugin\obj\Debug\net8.0-windows\GeneratedInternalTypeHelper.g.cs
+C:\APPS\.netautocad\hi\BlockListerPlugin\obj\Debug\net8.0-windows\BlockListerPlugin.sourcelink.json
