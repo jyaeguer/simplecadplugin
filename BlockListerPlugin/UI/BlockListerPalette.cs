@@ -2,6 +2,8 @@ using Autodesk.AutoCAD.Windows;
 using Autodesk.AutoCAD.ApplicationServices;
 using Autodesk.AutoCAD.DatabaseServices;
 using System.Windows.Controls;
+using System.Windows.Threading; // Para DispatcherTimer
+using System; // Para EventArgs
 
 namespace BlockListerPlugin.UI
 {
@@ -11,6 +13,8 @@ namespace BlockListerPlugin.UI
         private static BlockListerView? _blockListerViewInstance; // Para acceder al ViewModel
         private static Document? _currentDocumentForEvents;
         private static bool _isLoading = false;
+        private static DispatcherTimer? _debounceTimer;
+        private const int DebounceTimeMilliseconds = 500; // Medio segundo
 
         // Constructor privado
         private BlockListerPalette()
@@ -128,23 +132,48 @@ namespace BlockListerPlugin.UI
             Application.DocumentManager.DocumentActivated -= OnDocumentActivated;
         }
 
+        private static void InitializeDebounceTimer()
+        {
+            if (_debounceTimer == null)
+            {
+                _debounceTimer = new DispatcherTimer();
+                _debounceTimer.Interval = TimeSpan.FromMilliseconds(DebounceTimeMilliseconds);
+                _debounceTimer.Tick += DebounceTimer_Tick;
+            }
+        }
+
+        private static void DebounceTimer_Tick(object? sender, EventArgs e)
+        {
+            _debounceTimer?.Stop();
+            // Application.DocumentManager.MdiActiveDocument?.Editor.WriteMessage($"\n[PALETTE_DEBUG] DebounceTimer_Tick - Calling RefreshBlockList.");
+            RefreshBlockList();
+        }
+
+        private static void RequestRefreshWithDebounce()
+        {
+            InitializeDebounceTimer();
+            // Application.DocumentManager.MdiActiveDocument?.Editor.WriteMessage($"\n[PALETTE_DEBUG] RequestRefreshWithDebounce - Restarting debounce timer.");
+            _debounceTimer?.Stop();
+            _debounceTimer?.Start();
+        }
+
         private static void OnDocumentActivated(object? sender, DocumentCollectionEventArgs e)
         {
             // Application.DocumentManager.MdiActiveDocument?.Editor?.WriteMessage($"\nOnDocumentActivated: {e.Document?.Name}");
-            SubscribeToDocumentEvents();
-            RefreshBlockList();
+            SubscribeToDocumentEvents(); // Esto es importante para cambiar de documento
+            RequestRefreshWithDebounce(); // Usar debounce para el refresh
         }
 
         private static void OnDatabaseObjectChanged(object? sender, ObjectEventArgs e)
         {
             // Application.DocumentManager.MdiActiveDocument?.Editor?.WriteMessage($"\nOnDatabaseObjectChanged: {e.DBObject?.GetType().Name}");
-            RefreshBlockList();
+            RequestRefreshWithDebounce();
         }
 
         private static void OnDatabaseObjectErased(object? sender, ObjectErasedEventArgs e)
         {
             // Application.DocumentManager.MdiActiveDocument?.Editor?.WriteMessage($"\nOnDatabaseObjectErased: {e.DBObject?.GetType().Name}, Erased: {e.Erased}");
-            RefreshBlockList();
+            RequestRefreshWithDebounce();
         }
         
         private static void RefreshBlockList()

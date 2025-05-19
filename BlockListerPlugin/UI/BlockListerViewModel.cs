@@ -36,7 +36,7 @@ namespace BlockListerPlugin.UI
 
         public void LoadBlocks()
         {
-            Autodesk.AutoCAD.ApplicationServices.Application.DocumentManager.MdiActiveDocument?.Editor.WriteMessage($"\n[VIEWMODEL_DEBUG] LoadBlocks CALLED (Thread: {System.Threading.Thread.CurrentThread.ManagedThreadId})");
+            // Autodesk.AutoCAD.ApplicationServices.Application.DocumentManager.MdiActiveDocument?.Editor.WriteMessage($"\n[VIEWMODEL_DEBUG] LoadBlocks CALLED (Thread: {System.Threading.Thread.CurrentThread.ManagedThreadId})");
             Blocks.Clear();
             Document? doc = Autodesk.AutoCAD.ApplicationServices.Application.DocumentManager.MdiActiveDocument;
             if (doc == null) return;

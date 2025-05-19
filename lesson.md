@@ -234,3 +234,94 @@ El problema de que la lista de bloques apareciera repetida se debió a múltiple
 *   **Bloqueo de DLL por AutoCAD (MSB302x):** Se reitera la importancia crítica de cerrar completamente todas las instancias de AutoCAD (verificando el Administrador de Tareas si es necesario) antes de compilar. De lo contrario, la DLL del plugin puede estar bloqueada, impidiendo que el proceso de compilación la sobrescriba en el directorio `bin/`, lo que lleva a que se prueben versiones desactualizadas del código.
 *   **Advertencia de Nulabilidad (CS8600):** Al asignar una propiedad que puede ser nula (ej. `MdiActiveDocument`) a una variable local declarada como no nullable, se debe declarar la variable local como nullable (ej. `Document? doc`).
 *   **Variable no Usada (CS0219):** Eliminar variables que se asignan pero cuyos valores nunca se usan (ej. `justCreated` después de refactorizar la lógica de `Show()`).
+---
+
+## 12. Gestión de Rendimiento con Eventos de Base de Datos (Debounce y Control de Carga)
+
+Cuando un plugin se suscribe a eventos de la base de datos de AutoCAD (como `ObjectAppended`, `ObjectModified`, `ObjectErased`) o eventos de cambio de documento (`DocumentActivated`) para actualizar una interfaz de usuario en tiempo real, operaciones como copiar múltiples objetos pueden disparar una gran cantidad de estos eventos en rápida sucesión. Si cada evento provoca una actualización costosa de la UI (ej., recargar una lista completa de bloques con generación de miniaturas), esto puede degradar significativamente el rendimiento de AutoCAD.
+
+*   **Problema:** Múltiples y frecuentes llamadas a métodos de actualización de UI debido a una ráfaga de eventos de AutoCAD, causando lentitud y posible repetición de datos si las cargas se superponen.
+
+*   **Solución Combinada Implementada en `BlockListerPlugin`:**
+
+    1.  **Control de Carga con Bandera (`_isLoading`):**
+        *   Se introdujo una bandera booleana estática (ej., `private static bool _isLoading = false;`) en la clase que maneja la paleta (`BlockListerPalette.cs`).
+        *   El método principal de actualización (`RefreshBlockList()`) verifica esta bandera al inicio. Si es `true`, la ejecución se omite para prevenir reentradas o ejecuciones concurrentes.
+        *   La bandera se establece a `true` inmediatamente después de la verificación y a `false` una vez que la operación de actualización (incluyendo cualquier llamada a `Dispatcher.Invoke`) se considera completa.
+        ```csharp
+        // En BlockListerPalette.cs
+        private static bool _isLoading = false;
+
+        private static void RefreshBlockList()
+        {
+            if (_isLoading)
+            {
+                // Log opcional para depuración:
+                // Application.DocumentManager.MdiActiveDocument?.Editor.WriteMessage("\n[PALETTE_DEBUG] RefreshBlockList SKIPPED (already loading)");
+                return;
+            }
+            _isLoading = true;
+            // Log opcional: Application.DocumentManager.MdiActiveDocument?.Editor.WriteMessage("\n[PALETTE_DEBUG] RefreshBlockList CALLED");
+            
+            if (_blockListerViewInstance?.DataContext is BlockListerViewModel viewModel)
+            {
+                _blockListerViewInstance.Dispatcher.Invoke(() =>
+                {
+                    viewModel.LoadBlocks();
+                });
+            }
+            _isLoading = false; 
+            // Log opcional: Application.DocumentManager.MdiActiveDocument?.Editor.WriteMessage("\n[PALETTE_DEBUG] RefreshBlockList COMPLETED, _isLoading set to false");
+        }
+        ```
+
+    2.  **Mecanismo de "Debounce" con `DispatcherTimer`:**
+        *   Para los eventos que se disparan con alta frecuencia (eventos de base de datos, `DocumentActivated`), se implementó un `DispatcherTimer` para agrupar múltiples solicitudes de actualización en una sola.
+        *   **Campos y Constante:**
+            ```csharp
+            private static DispatcherTimer? _debounceTimer;
+            private const int DebounceTimeMilliseconds = 500; // Ajustable (ej. 250-500ms)
+            ```
+        *   **Inicialización del Temporizador (perezosa):**
+            ```csharp
+            private static void InitializeDebounceTimer()
+            {
+                if (_debounceTimer == null)
+                {
+                    _debounceTimer = new DispatcherTimer();
+                    _debounceTimer.Interval = TimeSpan.FromMilliseconds(DebounceTimeMilliseconds);
+                    _debounceTimer.Tick += DebounceTimer_Tick;
+                }
+            }
+            ```
+        *   **Manejador del `Tick`:**
+            ```csharp
+            private static void DebounceTimer_Tick(object? sender, EventArgs e)
+            {
+                _debounceTimer?.Stop();
+                RefreshBlockList(); // Llama al método de actualización real (que ya tiene la guarda _isLoading)
+            }
+            ```
+        *   **Método para Solicitar Actualización con Debounce:**
+            ```csharp
+            private static void RequestRefreshWithDebounce()
+            {
+                InitializeDebounceTimer(); 
+                _debounceTimer?.Stop(); // Reinicia el temporizador si ya está corriendo
+                _debounceTimer?.Start(); // Inicia/reinicia el temporizador
+            }
+            ```
+        *   **Modificación de Manejadores de Eventos:** Los manejadores como `OnDatabaseObjectChanged`, `OnDatabaseObjectErased`, y `OnDocumentActivated` se modificaron para llamar a `RequestRefreshWithDebounce()` en lugar de `RefreshBlockList()` directamente.
+            ```csharp
+            private static void OnDatabaseObjectChanged(object? sender, ObjectEventArgs e)
+            {
+                RequestRefreshWithDebounce();
+            }
+            // Similar para OnDatabaseObjectErased y OnDocumentActivated.
+            ```
+
+*   **Consideraciones para la Carga Inicial:**
+    *   Las cargas que deben ser inmediatas (ej., la primera vez que se muestra la paleta a través de `Show()` o cuando `PaletteSet_StateChanged` indica que se ha vuelto visible) pueden seguir llamando a `RefreshBlockList()` directamente. La bandera `_isLoading` dentro de `RefreshBlockList` ayudará a prevenir problemas si estos eventos directos coinciden con un tick del debounce timer o múltiples eventos de estado.
+    *   En `BlockListerPlugin`, la llamada explícita a `RefreshBlockList()` en `Show()` (cuando `justCreated` es `true`) y la llamada desde `PaletteSet_StateChanged` (cuando `newStateValue == 0`) se mantuvieron para la respuesta inicial, confiando en `_isLoading` para gestionar la concurrencia.
+
+Esta combinación de un control de carga (`_isLoading`) y un "debounce" para eventos frecuentes mejora significativamente la responsividad de AutoCAD y previene la sobrecarga de la UI y la duplicación de datos.

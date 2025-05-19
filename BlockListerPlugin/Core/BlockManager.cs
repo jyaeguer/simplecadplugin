@@ -54,7 +54,7 @@ namespace BlockListerPlugin.Core
                                 iconImage = CMLContentSearchPreviews.GetBlockTRThumbnail(btr);
                                 iconImage?.Freeze();
                             }
-                            catch (System.Exception ex)
+                            catch (System.Exception /*ex*/) // ex no se usa, advertencia CS0168
                             {
                                 // Autodesk.AutoCAD.ApplicationServices.Application.DocumentManager.MdiActiveDocument?.Editor.WriteMessage($"\n[ERROR] Icono para {btr.Name} (usando GetBlockTRThumbnail): {ex.Message}");
                                 iconImage = null;

@@ -90,3 +90,33 @@ El proyecto se encuentra en la carpeta `BlockListerPlugin/` y sigue una estructu
 *   **[`lesson.md`](lesson.md):** Documento con lecciones aprendidas más generales sobre el desarrollo de plugins para AutoCAD con .NET y VS Code, incluyendo la resolución de problemas de compilación y detalles de la API.
 
 Este contexto debería servir como un buen punto de partida para entender y modificar el `BlockListerPlugin`.
+---
+## 8. Mejoras de Interfaz y Lógica (Mayo 2025)
+
+Se realizaron mejoras significativas en la interfaz de usuario y la lógica de carga de datos para proporcionar una experiencia más rica y estable.
+
+*   **Visualización de Iconos de Bloques:**
+    *   El modelo `Core/BlockInfo.cs` se actualizó para incluir una propiedad `ImageSource? IconImageSource` destinada a almacenar la vista previa del bloque.
+    *   En `Core/BlockManager.cs`, el método `GetBlockCounts` ahora intenta obtener una vista previa para cada bloque.
+        *   Se determinó que `BlockTableRecord.HasPreviewIcon` devolvía `false` y `BlockTableRecord.PreviewIcon` (que devuelve `Bitmap?`) era `null` para los bloques de prueba iniciales.
+        *   La solución implementada utiliza `Autodesk.AutoCAD.Windows.Data.CMLContentSearchPreviews.GetBlockTRThumbnail(BlockTableRecord btr)`, que genera un `ImageSource` directamente. Esto requiere `using Autodesk.AutoCAD.Windows.Data;`.
+    *   En `UI/BlockListerView.xaml`, el `DataGrid` fue reemplazado por un `ListBox` con un `ItemTemplate` personalizado. Este template incluye un control `Image` enlazado a `IconImageSource` (mostrado a 48x48 píxeles) junto con el nombre y la cantidad del bloque.
+
+*   **Estilo Visual y Diseño de UI:**
+    *   Se aplicó un tema oscuro al `UserControl` en `UI/BlockListerView.xaml` (fondo oscuro, texto claro) para una mejor integración visual con el entorno de AutoCAD.
+    *   El `ListBox.ItemContainerStyle` se personalizó para mejorar la apariencia de cada elemento de la lista, incluyendo efectos de selección y hover.
+
+*   **Optimización de Carga de Datos y Prevención de Listas Repetidas:**
+    *   Se identificó que la lista de bloques se cargaba múltiples veces, resultando en ítems repetidos. Esto se debía a una combinación de la carga inicial en el constructor del `BlockListerViewModel`, llamadas explícitas en `BlockListerPalette.Show()`, y el comportamiento del evento `PaletteSet.StateChanged`.
+    *   **Soluciones implementadas en `UI/BlockListerPalette.cs`:**
+        1.  Se eliminó la carga de datos del constructor de `BlockListerViewModel`.
+        2.  Se ajustó el método `Show()` para realizar una carga explícita y suscripción a eventos solo cuando la paleta se crea por primera vez (`justCreated == true`), asegurando la visualización inicial.
+        3.  Se introdujo una bandera estática `private static bool _isLoading = false;` para proteger el método `RefreshBlockList()`. Esta bandera previene la reentrada si `RefreshBlockList` es llamado por múltiples eventos en rápida sucesión.
+        4.  Para mejorar aún más el rendimiento y la responsividad de AutoCAD cuando se realizan operaciones que disparan muchos eventos de base de datos (ej. copiar bloques), se implementó un mecanismo de "debounce" para las llamadas a `RefreshBlockList()` provenientes de `OnDatabaseObjectChanged`, `OnDatabaseObjectErased` y `OnDocumentActivated`. Se utiliza un `DispatcherTimer` para retrasar y agrupar estas solicitudes de actualización, ejecutando `RefreshBlockList()` solo después de un breve período sin nuevos eventos. Esta técnica, combinada con la bandera `_isLoading`, solucionó los problemas de rendimiento y la repetición de ítems en la lista.
+
+*   **Consideraciones Adicionales de la API y Compilación (Depuración):**
+    *   Se necesitó añadir una referencia al paquete NuGet `System.Drawing.Common` a `BlockListerPlugin.csproj` para resolver errores relacionados con `System.Drawing.Bitmap` cuando se intentó usar `BlockTableRecord.PreviewIcon` inicialmente.
+    *   Se manejaron ambigüedades de `Application` (entre `Autodesk.AutoCAD.ApplicationServices.Application` y `System.Windows.Application`) calificando explícitamente a `Autodesk.AutoCAD.ApplicationServices.Application` en los mensajes de depuración.
+    *   Se confirmó que para comparaciones con `PaletteSetStateEventArgs.NewState`, es más robusto usar su valor entero (`(int)e.NewState`) debido a posibles problemas de resolución del tipo de enumeración (CS0103) o comportamientos inesperados de `ToString()` del estado (ej. `Show` reportado con valor entero de `1`, que es `Hidden`).
+    *   Se reiteró la importancia crítica de cerrar AutoCAD completamente (verificando el Administrador de Tareas) para evitar errores de bloqueo de DLL (MSB302x) durante la compilación, lo que impediría que la DLL actualizada se copie al directorio de salida.
+    *   Se corrigieron advertencias de nulabilidad (CS8600) y variables no utilizadas (CS0219) que surgieron durante los cambios.
