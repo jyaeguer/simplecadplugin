@@ -1,0 +1,18 @@
+{
+	"version": "2.0.0",
+	"tasks": [
+		{
+			"label": "Compilar SimpleCADPlugin.sln",
+			"type": "shell",
+			"command": "dotnet",
+			"args": [
+				"build",
+				"c:\\APPS\\.netautocad\\hi\\SimpleCADPlugin\\SimpleCADPlugin.sln"
+			],
+			"problemMatcher": [
+				"$msCompile"
+			],
+			"group": "build"
+		}
+	]
+}
